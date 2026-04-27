@@ -1,0 +1,59 @@
+{
+  "camera_pitch_limit_degrees": 0.08,
+  "camera_yaw_limit_degrees": 0.35,
+  "case_count": 6,
+  "deterministic": true,
+  "generated_by": "tp-04-adapter/tools/generate_stage3_artifacts.py",
+  "rows": [
+    {
+      "aim_intent_target_id": null,
+      "camera_bias_active": false,
+      "case_id": "a01_stage2_ui_focus",
+      "pitch_delta_degrees": 0.0,
+      "within_bounds": true,
+      "yaw_delta_degrees": 0.0
+    },
+    {
+      "aim_intent_target_id": null,
+      "camera_bias_active": false,
+      "case_id": "a02_stage2_null_output",
+      "pitch_delta_degrees": 0.0,
+      "within_bounds": true,
+      "yaw_delta_degrees": 0.0
+    },
+    {
+      "aim_intent_target_id": null,
+      "camera_bias_active": false,
+      "case_id": "a03_stage2_suppressed",
+      "pitch_delta_degrees": 0.0,
+      "within_bounds": true,
+      "yaw_delta_degrees": 0.0
+    },
+    {
+      "aim_intent_target_id": "enemy.alpha",
+      "camera_bias_active": true,
+      "case_id": "a04_interact_priority",
+      "pitch_delta_degrees": 0.08,
+      "within_bounds": true,
+      "yaw_delta_degrees": 0.35
+    },
+    {
+      "aim_intent_target_id": "enemy.bravo",
+      "camera_bias_active": true,
+      "case_id": "a05_aim_fallback",
+      "pitch_delta_degrees": 0.08,
+      "within_bounds": true,
+      "yaw_delta_degrees": 0.35
+    },
+    {
+      "aim_intent_target_id": null,
+      "camera_bias_active": false,
+      "case_id": "a06_ui_wins_over_world",
+      "pitch_delta_degrees": 0.0,
+      "within_bounds": true,
+      "yaw_delta_degrees": 0.0
+    }
+  ],
+  "schema_version": "stage3.camera_offset_metrics.v1",
+  "stage": "stage-3"
+}

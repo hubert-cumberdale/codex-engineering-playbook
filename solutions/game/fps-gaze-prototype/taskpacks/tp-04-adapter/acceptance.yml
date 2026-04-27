@@ -1,0 +1,44 @@
+version: 1
+deps:
+  - ../../acceptance.yml
+
+stage:
+  id: stage-3
+  name: "Runtime Adapter Layer"
+
+pass:
+  - "Adapter maps Stage-2 intents to deterministic runtime-facing output fields."
+  - "Adapter apply hooks return declarative output and do not call gameplay systems."
+  - "Stage-3 evidence artifacts are deterministic and fixture-driven."
+  - "Boundary checks enforce locked Stage-1/2 scope, fixture hash rules, and Content/Maps protection."
+
+fail:
+  - "Any Stage-2 resolver logic changes are introduced."
+  - "Any Content/ or Maps/ changes are present in the diff."
+  - "Artifacts or logs include prohibited raw gaze tokens."
+
+evidence:
+  - "../../artifacts/stage-3/adapter_runtime.log"
+  - "../../artifacts/stage-3/adapter_report.json"
+  - "../../artifacts/stage-3/aim_assist_metrics.json"
+  - "../../artifacts/stage-3/interaction_metrics.json"
+  - "../../artifacts/stage-3/ui_state_transitions.json"
+  - "../../artifacts/stage-3/camera_offset_metrics.json"
+
+format:
+  commands:
+    - python3 -m compileall -q solutions/game/fps-gaze-prototype/taskpacks/tp-04-adapter/tools
+
+lint:
+  commands:
+    - python3 tools/acceptance/check_git_diff_scope.py --allowed solutions/game/fps-gaze-prototype
+    - python3 tools/acceptance/check_no_qualitative_language.py --path solutions/game/fps-gaze-prototype/taskpacks/tp-04-adapter
+    - python3 solutions/game/fps-gaze-prototype/taskpacks/tp-04-adapter/tools/check_stage3_boundaries.py
+
+tests:
+  commands:
+    - python3 solutions/game/fps-gaze-prototype/taskpacks/tp-04-adapter/tools/generate_stage3_artifacts.py
+    - python3 tools/acceptance/check_artifacts_present.py --path solutions/game/fps-gaze-prototype/artifacts/stage-3
+    - python3 tools/acceptance/check_artifact_contains_any.py --path solutions/game/fps-gaze-prototype/artifacts/stage-3 --any deterministic stage-3 adapter null_output
+    - python3 solutions/game/fps-gaze-prototype/taskpacks/tp-04-adapter/tools/check_stage3_artifacts.py
+    - python3 tools/acceptance/check_engine_declared_in_taskpack.py --task-yml solutions/game/fps-gaze-prototype/taskpacks/tp-04-adapter/task.yml --spec solutions/game/fps-gaze-prototype/taskpacks/tp-04-adapter/design.md --artifact-path solutions/game/fps-gaze-prototype/artifacts/stage-3

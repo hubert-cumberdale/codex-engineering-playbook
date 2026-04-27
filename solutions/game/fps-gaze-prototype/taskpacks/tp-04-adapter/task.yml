@@ -1,0 +1,42 @@
+version: 1
+id: TP-04-ADAPTER
+title: "Stage-3 Runtime Adapter Layer"
+type: game
+
+task:
+  name: "Implement Stage-3 runtime adapter only"
+  pillar: game
+  description: >
+    Implement a minimal runtime adapter that consumes Stage-2 resolved intents and
+    exposes deterministic adapter outputs without gameplay execution side effects.
+
+engine:
+  name: "Unreal Engine"
+  version: "4.27"
+  target: "Windows PC"
+
+constraints:
+  allow_network: false
+  allow_cloud_mutations: false
+  allow_secrets: false
+  allow_long_running: false
+
+acceptance:
+  must:
+    - "Stage-3 scope only: adapter mapping outputs and deterministic evidence artifacts."
+    - "Stage-2 resolver behavior remains unchanged."
+    - "No raw gaze logging, no multi-sample retention, and no gameplay execution calls in adapter code."
+    - "No Content or Maps modifications."
+
+execution:
+  use_plugins: false
+  timeout_minutes: 20
+
+artifacts:
+  required:
+    - solutions/game/fps-gaze-prototype/artifacts/stage-3/**
+
+review:
+  required: true
+  notes: >
+    Verify deterministic adapter mapping, fixture hash invariants, and strict Stage-3 boundary checks.

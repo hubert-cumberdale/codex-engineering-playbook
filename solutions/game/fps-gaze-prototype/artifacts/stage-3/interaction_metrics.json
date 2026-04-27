@@ -1,0 +1,57 @@
+{
+  "case_count": 6,
+  "deterministic": true,
+  "generated_by": "tp-04-adapter/tools/generate_stage3_artifacts.py",
+  "rows": [
+    {
+      "case_id": "a01_stage2_ui_focus",
+      "confirm_enabled": false,
+      "highlight_changed": false,
+      "highlight_target_id": null,
+      "previous_highlight_target_id": null,
+      "state_transition": "null->null"
+    },
+    {
+      "case_id": "a02_stage2_null_output",
+      "confirm_enabled": false,
+      "highlight_changed": false,
+      "highlight_target_id": null,
+      "previous_highlight_target_id": null,
+      "state_transition": "null->null"
+    },
+    {
+      "case_id": "a03_stage2_suppressed",
+      "confirm_enabled": false,
+      "highlight_changed": false,
+      "highlight_target_id": null,
+      "previous_highlight_target_id": null,
+      "state_transition": "null->null"
+    },
+    {
+      "case_id": "a04_interact_priority",
+      "confirm_enabled": true,
+      "highlight_changed": true,
+      "highlight_target_id": "pickup.beta",
+      "previous_highlight_target_id": null,
+      "state_transition": "null->pickup.beta"
+    },
+    {
+      "case_id": "a05_aim_fallback",
+      "confirm_enabled": false,
+      "highlight_changed": true,
+      "highlight_target_id": "enemy.bravo",
+      "previous_highlight_target_id": "pickup.beta",
+      "state_transition": "pickup.beta->enemy.bravo"
+    },
+    {
+      "case_id": "a06_ui_wins_over_world",
+      "confirm_enabled": false,
+      "highlight_changed": true,
+      "highlight_target_id": null,
+      "previous_highlight_target_id": "enemy.bravo",
+      "state_transition": "enemy.bravo->null"
+    }
+  ],
+  "schema_version": "stage3.interaction_metrics.v1",
+  "stage": "stage-3"
+}
