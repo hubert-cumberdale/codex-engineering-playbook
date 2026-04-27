@@ -1,0 +1,11 @@
+stage-4 vertical_slice deterministic
+generated_by=tp-05-vertical-slice/tools/generate_stage4_artifacts.py
+PASS arena_map_declared path=Content/Maps/Arena.umap
+PASS targets_count=2
+PASS interactables_count=1
+PASS hud_widgets_count=3 critical_hud_visible=true
+PASS mechanics=aim_assist,gaze_interaction,ui_focus_visibility,camera_bias
+PASS toggle_matrix_cases=4
+PASS null_provider_coverage=true
+PASS disabled_toggle_coverage=true
+PASS all_expected_matched=true

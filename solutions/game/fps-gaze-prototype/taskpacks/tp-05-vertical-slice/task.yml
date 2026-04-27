@@ -1,0 +1,42 @@
+version: 1
+id: TP-05-VERTICAL-SLICE
+title: "Stage-4 Vertical Slice Assembly Evidence"
+type: game
+
+task:
+  name: "Implement Stage-4 vertical slice validation evidence"
+  pillar: game
+  description: >
+    Define deterministic Stage-4 assembly evidence for arena, HUD, targets,
+    interactables, runtime toggles, and all four gaze mechanics.
+
+engine:
+  name: "Unreal Engine"
+  version: "4.27"
+  target: "Windows PC"
+
+constraints:
+  allow_network: false
+  allow_cloud_mutations: false
+  allow_secrets: false
+  allow_long_running: false
+
+acceptance:
+  must:
+    - "Stage-4 scope only: vertical slice checklist, runtime validation output, and toggle matrix."
+    - "All four mechanics are represented from Stage-3 adapter outputs."
+    - "Null provider and disabled toggle paths keep non-gaze controls active."
+    - "No raw gaze logging, no binary Content changes, and no prior-stage artifact edits."
+
+execution:
+  use_plugins: false
+  timeout_minutes: 20
+
+artifacts:
+  required:
+    - solutions/game/fps-gaze-prototype/artifacts/stage-4/**
+
+review:
+  required: true
+  notes: >
+    Verify deterministic Stage-4 evidence, prior-stage hash invariants, and toggle matrix fallback coverage.
