@@ -1,0 +1,57 @@
+{
+  "case_count": 6,
+  "deterministic": true,
+  "generated_by": "tp-04-adapter/tools/generate_stage3_artifacts.py",
+  "rows": [
+    {
+      "case_id": "a01_stage2_ui_focus",
+      "critical_hud_visible": true,
+      "previous_visibility_state": "standard",
+      "state_changed": true,
+      "ui_focus_zone_id": "HUD.CenterReticle",
+      "visibility_state": "reticle_focus"
+    },
+    {
+      "case_id": "a02_stage2_null_output",
+      "critical_hud_visible": true,
+      "previous_visibility_state": "reticle_focus",
+      "state_changed": true,
+      "ui_focus_zone_id": null,
+      "visibility_state": "standard"
+    },
+    {
+      "case_id": "a03_stage2_suppressed",
+      "critical_hud_visible": true,
+      "previous_visibility_state": "standard",
+      "state_changed": false,
+      "ui_focus_zone_id": null,
+      "visibility_state": "standard"
+    },
+    {
+      "case_id": "a04_interact_priority",
+      "critical_hud_visible": true,
+      "previous_visibility_state": "standard",
+      "state_changed": false,
+      "ui_focus_zone_id": null,
+      "visibility_state": "standard"
+    },
+    {
+      "case_id": "a05_aim_fallback",
+      "critical_hud_visible": true,
+      "previous_visibility_state": "standard",
+      "state_changed": false,
+      "ui_focus_zone_id": null,
+      "visibility_state": "standard"
+    },
+    {
+      "case_id": "a06_ui_wins_over_world",
+      "critical_hud_visible": true,
+      "previous_visibility_state": "standard",
+      "state_changed": true,
+      "ui_focus_zone_id": "HUD.NavBar",
+      "visibility_state": "navigation_focus"
+    }
+  ],
+  "schema_version": "stage3.ui_state_transitions.v1",
+  "stage": "stage-3"
+}

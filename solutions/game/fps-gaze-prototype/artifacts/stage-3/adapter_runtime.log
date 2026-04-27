@@ -1,0 +1,9 @@
+stage-3 adapter deterministic
+generated_by=tp-04-adapter/tools/generate_stage3_artifacts.py
+null_output=true
+case=a01_stage2_ui_focus source_stage2_case_id=s03_overlap_tie_break reticle_mode=ui highlight=null ui_focus=HUD.CenterReticle tie_break=priority_desc_id_asc reason_code=resolved expected_match=true
+case=a02_stage2_null_output source_stage2_case_id=s04_no_hit reticle_mode=default highlight=null ui_focus=null tie_break=priority_desc_id_asc reason_code=no_candidate expected_match=true
+case=a03_stage2_suppressed source_stage2_case_id=s01_low_confidence reticle_mode=default highlight=null ui_focus=null tie_break=suppressed reason_code=suppressed_low_confidence expected_match=true
+case=a04_interact_priority source_stage2_case_id=null reticle_mode=world highlight=pickup.beta ui_focus=null tie_break=priority_desc_id_asc reason_code=resolved expected_match=true
+case=a05_aim_fallback source_stage2_case_id=null reticle_mode=world highlight=enemy.bravo ui_focus=null tie_break=priority_desc_id_asc reason_code=resolved expected_match=true
+case=a06_ui_wins_over_world source_stage2_case_id=null reticle_mode=ui highlight=null ui_focus=HUD.NavBar tie_break=priority_desc_id_asc reason_code=resolved expected_match=true

@@ -1,0 +1,174 @@
+{
+  "all_expected_matched": true,
+  "case_count": 6,
+  "deterministic": true,
+  "generated_by": "tp-04-adapter/tools/generate_stage3_artifacts.py",
+  "inputs": {
+    "fixtures_path": "/home/noob/codex-engineering-playbook/solutions/game/fps-gaze-prototype/taskpacks/tp-04-adapter/fixtures/adapter_fixtures.json",
+    "fixtures_sha256": "sha256:a749e2f28ff240d6f2dec508f2060fbc87341d58afc127349427e5f43cc9ec57",
+    "stage2_report_path": "solutions/game/fps-gaze-prototype/artifacts/stage-2/intent_report.json",
+    "stage2_report_sha256": "sha256:79543673095d2074342d92bb3117af088634a4567b2b925031c9ce3c603712e3"
+  },
+  "mapping_rules": {
+    "aim_assist": "bounded_blend_when_aim_target_and_no_ui_focus",
+    "camera": "bounded_bias_when_aim_target_and_no_ui_focus",
+    "default_mode": "reticle_default_when_all_null",
+    "interaction": "confirm_enabled_when_interact_target_and_no_ui_focus",
+    "ui_priority": "ui_focus_over_world",
+    "world_priority": "interact_then_aim"
+  },
+  "rows": [
+    {
+      "adapter_output": {
+        "aim_blend_weight": 0.0,
+        "aim_target_id": null,
+        "camera_pitch_bias_degrees": 0.0,
+        "camera_yaw_bias_degrees": 0.0,
+        "critical_hud_visible": true,
+        "highlight_target_id": null,
+        "hud_visibility_state": "reticle_focus",
+        "interaction_confirm_enabled": false,
+        "reticle_mode": "ui",
+        "tie_break": "priority_desc_id_asc",
+        "ui_focus_zone_id": "HUD.CenterReticle"
+      },
+      "case_id": "a01_stage2_ui_focus",
+      "expected_match": true,
+      "source_stage2_case_id": "s03_overlap_tie_break",
+      "stage2_intents": {
+        "aim_intent_target_id": null,
+        "interact_intent_target_id": null,
+        "reason_code": "resolved",
+        "tie_break": "priority_desc_id_asc",
+        "ui_focus_zone_id": "HUD.CenterReticle"
+      }
+    },
+    {
+      "adapter_output": {
+        "aim_blend_weight": 0.0,
+        "aim_target_id": null,
+        "camera_pitch_bias_degrees": 0.0,
+        "camera_yaw_bias_degrees": 0.0,
+        "critical_hud_visible": true,
+        "highlight_target_id": null,
+        "hud_visibility_state": "standard",
+        "interaction_confirm_enabled": false,
+        "reticle_mode": "default",
+        "tie_break": "priority_desc_id_asc",
+        "ui_focus_zone_id": null
+      },
+      "case_id": "a02_stage2_null_output",
+      "expected_match": true,
+      "source_stage2_case_id": "s04_no_hit",
+      "stage2_intents": {
+        "aim_intent_target_id": null,
+        "interact_intent_target_id": null,
+        "reason_code": "no_candidate",
+        "tie_break": "priority_desc_id_asc",
+        "ui_focus_zone_id": null
+      }
+    },
+    {
+      "adapter_output": {
+        "aim_blend_weight": 0.0,
+        "aim_target_id": null,
+        "camera_pitch_bias_degrees": 0.0,
+        "camera_yaw_bias_degrees": 0.0,
+        "critical_hud_visible": true,
+        "highlight_target_id": null,
+        "hud_visibility_state": "standard",
+        "interaction_confirm_enabled": false,
+        "reticle_mode": "default",
+        "tie_break": "suppressed",
+        "ui_focus_zone_id": null
+      },
+      "case_id": "a03_stage2_suppressed",
+      "expected_match": true,
+      "source_stage2_case_id": "s01_low_confidence",
+      "stage2_intents": {
+        "aim_intent_target_id": null,
+        "interact_intent_target_id": null,
+        "reason_code": "suppressed_low_confidence",
+        "tie_break": "suppressed",
+        "ui_focus_zone_id": null
+      }
+    },
+    {
+      "adapter_output": {
+        "aim_blend_weight": 0.18,
+        "aim_target_id": "enemy.alpha",
+        "camera_pitch_bias_degrees": 0.08,
+        "camera_yaw_bias_degrees": 0.35,
+        "critical_hud_visible": true,
+        "highlight_target_id": "pickup.beta",
+        "hud_visibility_state": "standard",
+        "interaction_confirm_enabled": true,
+        "reticle_mode": "world",
+        "tie_break": "priority_desc_id_asc",
+        "ui_focus_zone_id": null
+      },
+      "case_id": "a04_interact_priority",
+      "expected_match": true,
+      "source_stage2_case_id": null,
+      "stage2_intents": {
+        "aim_intent_target_id": "enemy.alpha",
+        "interact_intent_target_id": "pickup.beta",
+        "reason_code": "resolved",
+        "tie_break": "priority_desc_id_asc",
+        "ui_focus_zone_id": null
+      }
+    },
+    {
+      "adapter_output": {
+        "aim_blend_weight": 0.18,
+        "aim_target_id": "enemy.bravo",
+        "camera_pitch_bias_degrees": 0.08,
+        "camera_yaw_bias_degrees": 0.35,
+        "critical_hud_visible": true,
+        "highlight_target_id": "enemy.bravo",
+        "hud_visibility_state": "standard",
+        "interaction_confirm_enabled": false,
+        "reticle_mode": "world",
+        "tie_break": "priority_desc_id_asc",
+        "ui_focus_zone_id": null
+      },
+      "case_id": "a05_aim_fallback",
+      "expected_match": true,
+      "source_stage2_case_id": null,
+      "stage2_intents": {
+        "aim_intent_target_id": "enemy.bravo",
+        "interact_intent_target_id": null,
+        "reason_code": "resolved",
+        "tie_break": "priority_desc_id_asc",
+        "ui_focus_zone_id": null
+      }
+    },
+    {
+      "adapter_output": {
+        "aim_blend_weight": 0.0,
+        "aim_target_id": null,
+        "camera_pitch_bias_degrees": 0.0,
+        "camera_yaw_bias_degrees": 0.0,
+        "critical_hud_visible": true,
+        "highlight_target_id": null,
+        "hud_visibility_state": "navigation_focus",
+        "interaction_confirm_enabled": false,
+        "reticle_mode": "ui",
+        "tie_break": "priority_desc_id_asc",
+        "ui_focus_zone_id": "HUD.NavBar"
+      },
+      "case_id": "a06_ui_wins_over_world",
+      "expected_match": true,
+      "source_stage2_case_id": null,
+      "stage2_intents": {
+        "aim_intent_target_id": "enemy.alpha",
+        "interact_intent_target_id": "pickup.beta",
+        "reason_code": "resolved",
+        "tie_break": "priority_desc_id_asc",
+        "ui_focus_zone_id": "HUD.NavBar"
+      }
+    }
+  ],
+  "schema_version": "stage3.adapter_report.v1",
+  "stage": "stage-3"
+}

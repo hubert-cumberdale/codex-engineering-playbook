@@ -1,0 +1,70 @@
+{
+  "aim_blend_limit": 0.18,
+  "case_count": 6,
+  "deterministic": true,
+  "generated_by": "tp-04-adapter/tools/generate_stage3_artifacts.py",
+  "rows": [
+    {
+      "aim_assist_active": false,
+      "aim_blend_weight": 0.0,
+      "aim_intent_target_id": null,
+      "blend_delta_degrees": 0.0,
+      "case_id": "a01_stage2_ui_focus",
+      "input_error_degrees": 0.0,
+      "output_error_degrees": 0.0,
+      "ui_focus_zone_id": "HUD.CenterReticle"
+    },
+    {
+      "aim_assist_active": false,
+      "aim_blend_weight": 0.0,
+      "aim_intent_target_id": null,
+      "blend_delta_degrees": 0.0,
+      "case_id": "a02_stage2_null_output",
+      "input_error_degrees": 0.0,
+      "output_error_degrees": 0.0,
+      "ui_focus_zone_id": null
+    },
+    {
+      "aim_assist_active": false,
+      "aim_blend_weight": 0.0,
+      "aim_intent_target_id": null,
+      "blend_delta_degrees": 0.0,
+      "case_id": "a03_stage2_suppressed",
+      "input_error_degrees": 0.0,
+      "output_error_degrees": 0.0,
+      "ui_focus_zone_id": null
+    },
+    {
+      "aim_assist_active": true,
+      "aim_blend_weight": 0.18,
+      "aim_intent_target_id": "enemy.alpha",
+      "blend_delta_degrees": 1.08,
+      "case_id": "a04_interact_priority",
+      "input_error_degrees": 6.0,
+      "output_error_degrees": 4.92,
+      "ui_focus_zone_id": null
+    },
+    {
+      "aim_assist_active": true,
+      "aim_blend_weight": 0.18,
+      "aim_intent_target_id": "enemy.bravo",
+      "blend_delta_degrees": 1.08,
+      "case_id": "a05_aim_fallback",
+      "input_error_degrees": 6.0,
+      "output_error_degrees": 4.92,
+      "ui_focus_zone_id": null
+    },
+    {
+      "aim_assist_active": false,
+      "aim_blend_weight": 0.0,
+      "aim_intent_target_id": null,
+      "blend_delta_degrees": 0.0,
+      "case_id": "a06_ui_wins_over_world",
+      "input_error_degrees": 0.0,
+      "output_error_degrees": 0.0,
+      "ui_focus_zone_id": "HUD.NavBar"
+    }
+  ],
+  "schema_version": "stage3.aim_assist_metrics.v1",
+  "stage": "stage-3"
+}
