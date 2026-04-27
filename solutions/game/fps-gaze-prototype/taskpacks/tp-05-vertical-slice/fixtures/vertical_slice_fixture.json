@@ -1,0 +1,139 @@
+{
+  "schema_version": "stage4.vertical_slice_fixture.v1",
+  "fixtures_sha256": "sha256:93463a14b55b6fb29f8784a8f8db5cdab7fb6e564dc0ca054b39bc4034046699",
+  "inputs": {
+    "stage3_artifacts": [
+      {
+        "type": "adapter_report",
+        "path": "solutions/game/fps-gaze-prototype/artifacts/stage-3/adapter_report.json",
+        "sha256": "sha256:8febfda46df8f5f684e7582e5cce276077c12a9c978355e702c19501e690da16"
+      },
+      {
+        "type": "aim_assist_metrics",
+        "path": "solutions/game/fps-gaze-prototype/artifacts/stage-3/aim_assist_metrics.json",
+        "sha256": "sha256:1004aae73473356c93cdc7041457eb9a0e8a27c5b1b469c5115da4ab6e41d7e6"
+      },
+      {
+        "type": "interaction_metrics",
+        "path": "solutions/game/fps-gaze-prototype/artifacts/stage-3/interaction_metrics.json",
+        "sha256": "sha256:bc0795e7ced054910658920204952c9e2ba13e06bbc875f12543a48068c01343"
+      },
+      {
+        "type": "ui_state_transitions",
+        "path": "solutions/game/fps-gaze-prototype/artifacts/stage-3/ui_state_transitions.json",
+        "sha256": "sha256:d4e05a8bf5925a706b7754936489e8109b9371547aa07f9bbc1ea05993ea230a"
+      },
+      {
+        "type": "camera_offset_metrics",
+        "path": "solutions/game/fps-gaze-prototype/artifacts/stage-3/camera_offset_metrics.json",
+        "sha256": "sha256:d54e17b03cc08f6f780b3f4f9e510bc1a58a3e43a2abe5fa1b8006876edb6e2a"
+      }
+    ]
+  },
+  "arena": {
+    "map_path": "Content/Maps/Arena.umap",
+    "spawn_point_id": "spawn.player.default",
+    "bounds_id": "arena.test_box.v1"
+  },
+  "targets": [
+    {
+      "id": "enemy.alpha",
+      "kind": "target",
+      "mechanics": ["aim_assist", "camera_bias"],
+      "non_gaze_control_path": "mouse_aim"
+    },
+    {
+      "id": "enemy.bravo",
+      "kind": "target",
+      "mechanics": ["aim_assist", "camera_bias"],
+      "non_gaze_control_path": "mouse_aim"
+    }
+  ],
+  "interactables": [
+    {
+      "id": "pickup.beta",
+      "kind": "pickup",
+      "mechanics": ["gaze_interaction"],
+      "non_gaze_control_path": "keyboard_confirm"
+    }
+  ],
+  "hud": {
+    "widgets": [
+      {
+        "id": "HUD.CenterReticle",
+        "critical": true,
+        "mechanics": ["ui_focus_visibility"]
+      },
+      {
+        "id": "HUD.NavBar",
+        "critical": true,
+        "mechanics": ["ui_focus_visibility"]
+      },
+      {
+        "id": "HUD.InventoryStrip",
+        "critical": false,
+        "mechanics": ["ui_focus_visibility"]
+      }
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "aim_assist",
+      "stage3_source": "aim_assist_metrics",
+      "enabled_provider_behavior": "bounded_blend",
+      "fallback_behavior": "mouse_aim_only"
+    },
+    {
+      "id": "gaze_interaction",
+      "stage3_source": "interaction_metrics",
+      "enabled_provider_behavior": "highlight_and_confirm_descriptor",
+      "fallback_behavior": "keyboard_confirm_only"
+    },
+    {
+      "id": "ui_focus_visibility",
+      "stage3_source": "ui_state_transitions",
+      "enabled_provider_behavior": "focus_zone_visibility_descriptor",
+      "fallback_behavior": "hud_standard_visibility"
+    },
+    {
+      "id": "camera_bias",
+      "stage3_source": "camera_offset_metrics",
+      "enabled_provider_behavior": "bounded_camera_bias",
+      "fallback_behavior": "zero_camera_bias"
+    }
+  ],
+  "toggle_cases": [
+    {
+      "case_id": "t01_tobii_enabled",
+      "gaze_enabled": true,
+      "provider": "Tobii",
+      "expected_gaze_mechanics_active": true,
+      "expected_non_gaze_controls_active": true,
+      "expected_critical_hud_visible": true
+    },
+    {
+      "case_id": "t02_tobii_disabled",
+      "gaze_enabled": false,
+      "provider": "Tobii",
+      "expected_gaze_mechanics_active": false,
+      "expected_non_gaze_controls_active": true,
+      "expected_critical_hud_visible": true
+    },
+    {
+      "case_id": "t03_null_enabled",
+      "gaze_enabled": true,
+      "provider": "Null",
+      "expected_gaze_mechanics_active": false,
+      "expected_non_gaze_controls_active": true,
+      "expected_critical_hud_visible": true
+    },
+    {
+      "case_id": "t04_null_disabled",
+      "gaze_enabled": false,
+      "provider": "Null",
+      "expected_gaze_mechanics_active": false,
+      "expected_non_gaze_controls_active": true,
+      "expected_critical_hud_visible": true
+    }
+  ]
+}

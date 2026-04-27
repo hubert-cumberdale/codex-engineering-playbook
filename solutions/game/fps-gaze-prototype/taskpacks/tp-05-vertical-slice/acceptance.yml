@@ -1,0 +1,41 @@
+version: 1
+deps:
+  - ../../acceptance.yml
+
+stage:
+  id: stage-4
+  name: "Vertical Slice Assembly Evidence"
+
+pass:
+  - "Arena, targets, interactables, and HUD zones are represented in deterministic assembly evidence."
+  - "All four Stage-3 mechanics have source artifacts and toggle coverage."
+  - "Null provider and disabled toggle cases keep non-gaze controls active."
+  - "Boundary checks enforce prior-stage locks and binary Content/Maps protection."
+
+fail:
+  - "Any prior-stage artifact is modified."
+  - "Any provider, resolver, adapter, Content, or Maps changes are present in the diff."
+  - "Toggle matrix omits Null provider or disabled toggle cases."
+
+evidence:
+  - "../../artifacts/stage-4/vertical_slice_checklist.txt"
+  - "../../artifacts/stage-4/validation_output.log"
+  - "../../artifacts/stage-4/toggle_matrix.json"
+
+format:
+  commands:
+    - python3 -m compileall -q solutions/game/fps-gaze-prototype/taskpacks/tp-05-vertical-slice/tools
+
+lint:
+  commands:
+    - python3 tools/acceptance/check_git_diff_scope.py --allowed solutions/game/fps-gaze-prototype
+    - python3 tools/acceptance/check_no_qualitative_language.py --path solutions/game/fps-gaze-prototype/taskpacks/tp-05-vertical-slice
+    - python3 solutions/game/fps-gaze-prototype/taskpacks/tp-05-vertical-slice/tools/check_stage4_boundaries.py
+
+tests:
+  commands:
+    - python3 solutions/game/fps-gaze-prototype/taskpacks/tp-05-vertical-slice/tools/generate_stage4_artifacts.py
+    - python3 tools/acceptance/check_artifacts_present.py --path solutions/game/fps-gaze-prototype/artifacts/stage-4
+    - python3 tools/acceptance/check_artifact_contains_any.py --path solutions/game/fps-gaze-prototype/artifacts/stage-4 --any stage-4 vertical_slice toggle_matrix null_provider
+    - python3 solutions/game/fps-gaze-prototype/taskpacks/tp-05-vertical-slice/tools/check_stage4_artifacts.py
+    - python3 tools/acceptance/check_engine_declared_in_taskpack.py --task-yml solutions/game/fps-gaze-prototype/taskpacks/tp-05-vertical-slice/task.yml --spec solutions/game/fps-gaze-prototype/taskpacks/tp-05-vertical-slice/design.md --artifact-path solutions/game/fps-gaze-prototype/artifacts/stage-4

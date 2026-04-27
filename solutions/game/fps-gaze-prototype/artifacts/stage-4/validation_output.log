@@ -1,0 +1,7 @@
+stage-4 vertical_slice validation
+generated_by=tp-05-vertical-slice/tools/generate_stage4_artifacts.py
+toggle_matrix=true
+case=t01_tobii_enabled provider=Tobii gaze_enabled=true gaze_mechanics_active=true non_gaze_controls_active=true critical_hud_visible=true null_provider=false expected_match=true
+case=t02_tobii_disabled provider=Tobii gaze_enabled=false gaze_mechanics_active=false non_gaze_controls_active=true critical_hud_visible=true null_provider=false expected_match=true
+case=t03_null_enabled provider=Null gaze_enabled=true gaze_mechanics_active=false non_gaze_controls_active=true critical_hud_visible=true null_provider=true expected_match=true
+case=t04_null_disabled provider=Null gaze_enabled=false gaze_mechanics_active=false non_gaze_controls_active=true critical_hud_visible=true null_provider=true expected_match=true
