@@ -12,3 +12,9 @@ outputs:
     - artifacts/build_manifest.json
     - artifacts/site/index.html
     - artifacts/link_report.json
+
+type: tooling
+
+acceptance:
+  must:
+    - All commands in acceptance.yml pass

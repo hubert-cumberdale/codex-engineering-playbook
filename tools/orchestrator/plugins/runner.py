@@ -11,15 +11,18 @@ from .loader import load_plugin
 def _constraint_allows(ctx: ExecutionContext, key: str) -> bool:
     # Constraints may be nested; keep it simple for v2 thin slice
     val = ctx.constraints.get(key)
-    return bool(val) if val is not None else False
+    if type(val) is not bool:
+        raise ValueError(f"{key} must be a Boolean")
+    return val
 
 
 def run_plugin(taskpack: Dict[str, Any], ctx: ExecutionContext) -> Dict[str, Any]:
-    plugin = load_plugin(taskpack)
-    caps = plugin.capabilities()
 
     allow_network = _constraint_allows(ctx, "allow_network")
     allow_cloud_mutations = _constraint_allows(ctx, "allow_cloud_mutations")
+
+    plugin = load_plugin(taskpack)
+    caps = plugin.capabilities()
 
     if caps.requires_network and not allow_network:
         raise RuntimeError(f"Plugin '{plugin.id()}' requires network, but taskpack constraints disallow it.")

@@ -1,0 +1,15 @@
+id: TASK-MODERNIZE-0001
+title: Modernize shared execution platform
+type: tooling
+workspace: playbook
+constraints:
+  allow_network: false
+  allow_cloud_mutations: false
+scope:
+  allowed_paths: [tools/, tests/, docs/, taskpacks/, .github/, README.md, pyproject.toml, pytest.ini, uv.lock]
+acceptance:
+  must:
+    - Enforce scope before commits and publication
+    - Fail incomplete acceptance and finalize failures
+    - Run all registered Python suites offline
+    - Keep v2 experimental until benchmark gates pass

@@ -17,3 +17,9 @@ outputs:
     - artifacts/report.json
     - artifacts/report.md
     - artifacts/schema_validation.json
+
+type: tooling
+
+acceptance:
+  must:
+    - All commands in acceptance.yml pass

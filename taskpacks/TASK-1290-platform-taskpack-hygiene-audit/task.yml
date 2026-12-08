@@ -11,3 +11,8 @@ outputs:
   evidence:
     - artifacts/hygiene_report.json
     - artifacts/hygiene_report.md
+type: tooling
+
+acceptance:
+  must:
+    - All commands in acceptance.yml pass

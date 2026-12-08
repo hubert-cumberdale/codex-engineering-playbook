@@ -53,14 +53,14 @@ def main() -> None:
         if k not in acceptance:
             fail(f"task.yml.acceptance missing required key: {k}")
 
-    # acceptance.yml must include pytest commands unless explicitly overridden
-    acc_file = load_yaml(tp / "acceptance.yml")
-    tests = (acc_file.get("tests") or {}).get("commands") or []
-    if not any("pytest" in c for c in tests):
-        fail("acceptance.yml.tests.commands must include pytest (python -m pytest ...).")
-
+    from tools.orchestrator.contracts import validate, normalize_acceptance
+    try:
+        validate(task, normalize_acceptance(load_yaml(tp / "acceptance.yml")))
+    except ValueError as exc:
+        fail(str(exc))
     print("[taskpack-validator] OK")
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT))
     main()

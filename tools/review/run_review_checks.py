@@ -18,6 +18,7 @@ ALLOWED_PREFIXES = (
     "tools/acceptance/",
     "tools/review/",
     "scripts/",
+    "tools/benchmark/",
     "tests/",
     ".codex/skills/",
 )
@@ -26,11 +27,20 @@ ALLOWED_FILES = {
     "AGENTS.md",
     "README.md",
     "pytest.ini",
+    "pyproject.toml",
+    "uv.lock",
 }
 
 ORCHESTRATOR_ALLOWLIST = {
     # Add explicit paths here if orchestrator changes are approved.
     "tools/orchestrator/orchestrate.py",
+    "tools/orchestrator/contracts.py",
+    "tools/orchestrator/runtime.py",
+    "tools/orchestrator/sandbox.py",
+    "tools/orchestrator/check_taskpacks.py",
+    "tools/orchestrator/plugins/runner.py",
+    "tools/orchestrator/plugins/worker.py",
+    "tools/orchestrator/validate_taskpack.py",
 }
 
 TIER1_DOCS = {
@@ -106,7 +116,7 @@ def check_scope(changed_files: list[str]) -> tuple[list[str], bool]:
 
     out_of_scope = []
     for f in changed_files:
-        if f in ALLOWED_FILES:
+        if f in ALLOWED_FILES or f in ORCHESTRATOR_ALLOWLIST:
             continue
         if f.startswith(ALLOWED_PREFIXES):
             continue

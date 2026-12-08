@@ -11,3 +11,9 @@ constraints:
 notes:
   - Add plugin framework without making orchestrator BAS-shaped.
   - Keep backward compatibility: taskpacks without plugin fields still run as today.
+
+type: tooling
+
+acceptance:
+  must:
+    - All commands in acceptance.yml pass

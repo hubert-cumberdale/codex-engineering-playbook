@@ -5,6 +5,8 @@ version: 1
 workspace: aiq-cli
 
 constraints:
+  allow_network: false
+  allow_cloud_mutations: false
   read_only: true
   no_secrets_output: true
 
@@ -22,9 +24,13 @@ docs:
     - docs/CURRENT_WORK.md
 
 acceptance:
+  must:
+    - All commands in acceptance.yml pass
   commands:
     - python -m pytest -q
 
 evidence:
   mode: inherit
 
+
+type: tooling
