@@ -1,3 +1,7 @@
+> Development update: unreleased enforcement, CI and experimental execution changes are
+> described in [MODERNIZATION.md](MODERNIZATION.md). The status below is the released v1.3.0 baseline;
+> it is not evidence that current development changes have passed hosted CI or model evaluations.
+
 > **Documentation Contract (v1.x)**  
 > This document describes the system as it exists today.  
 > It does not propose new behavior, defaults, or capabilities.

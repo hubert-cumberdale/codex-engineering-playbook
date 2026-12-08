@@ -11,3 +11,9 @@ outputs:
   evidence:
     - artifacts/validation_report.json
     - artifacts/content_bundle.zip
+
+type: tooling
+
+acceptance:
+  must:
+    - All commands in acceptance.yml pass

@@ -53,6 +53,7 @@ See: `/docs/README.md` for the documentation authority model.
 Run a taskpack locally:
 
 ```bash
+ORCH_WORKSPACE=playbook \
 TASKPACK_PATH=taskpacks/TASK-0102-orchestrator-plugin-arch \
 RUN_CODEX_SMOKE=false \
 uv run python tools/orchestrator/orchestrate.py
@@ -60,6 +61,7 @@ uv run python tools/orchestrator/orchestrate.py
 
 Enable plugins:
 ```bash
+ORCH_WORKSPACE=playbook \
 BASE_BRANCH=main \
 ORCH_BRANCH_NAME=codex/task-0102 \
 ORCH_ENABLE_PLUGINS=1 \
@@ -72,3 +74,5 @@ Artifacts live in `.orchestrator_logs/`
 
 ### Task Pack Examples: 
 `docs/examples/TASKPACK_EXAMPLES.md`
+
+Development setup and migration: [Platform modernization](docs/MODERNIZATION.md).

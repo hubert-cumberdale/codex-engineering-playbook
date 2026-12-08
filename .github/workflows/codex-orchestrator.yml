@@ -18,7 +18,7 @@ on:
       open_pr_on_failure:
         description: "Open a PR even if the workflow fails"
         required: true
-        default: "true"
+        default: "false"
       mode:
         description: "Execution mode (safe|privileged)"
         required: true
@@ -44,7 +44,6 @@ jobs:
   orchestrate:
     runs-on: ubuntu-latest
     env:
-      CODEX_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       TASKPACK_PATH: ${{ inputs.taskpack_path }}
       BRANCH_PREFIX: ${{ inputs.branch_prefix }}
       MAX_ATTEMPTS: ${{ inputs.max_attempts }}
@@ -55,31 +54,33 @@ jobs:
       RUN_CODEX_SMOKE: ${{ inputs.run_codex_smoke }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
 
       - name: Install uv
-        run: |
-          curl -Ls https://astral.sh/uv/install.sh | sh
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
+        uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: '0.10.0'
+          enable-cache: true
 
       - name: Install Python deps
-        run: uv sync --dev
+        run: uv sync --locked --dev
 
       - name: Setup Node (for Codex CLI)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Install Codex CLI
         run: |
-          npm i -g @openai/codex
+          npm i -g @openai/codex@0.174.0
 
       - name: Precreate logs dir
         run: |
@@ -87,6 +88,8 @@ jobs:
           echo '{"result":"workflow_started"}' > .orchestrator_logs/manifest.json
 
       - name: Codex auth smoke test
+        env:
+          CODEX_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         if: ${{ inputs.run_codex_smoke == 'true' }}
         run: |
           set -euo pipefail
@@ -94,7 +97,7 @@ jobs:
           echo "codex: $(codex --version)" | tee -a .orchestrator_logs/codex_smoke_test.log
 
           # Run a minimal call. If this fails (quota/auth/etc), the step fails the job.
-          codex exec --json "respond with the single word OK" \
+          codex exec --sandbox read-only --json "respond with the single word OK" \
             2>&1 | tee -a .orchestrator_logs/codex_smoke_test.log    
 
       - name: Configure git user
@@ -102,13 +105,19 @@ jobs:
           git config user.name "codex-orchestrator"
           git config user.email "codex-orchestrator@users.noreply.github.com"
 
+      - name: Install execution sandbox
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+
       - name: Run orchestrator
+        env:
+          CODEX_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          uv run python tools/orchestrator/orchestrate.py
+          uv run --no-sync python tools/orchestrator/orchestrate.py
 
       - name: Upload orchestrator logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: codex-orchestrator-logs
           path: .orchestrator_logs/

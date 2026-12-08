@@ -5,6 +5,7 @@ on:
     paths:
       - "taskpacks/**"
       - "tools/orchestrator/**"
+      - ".github/workflows/taskpack-lint.yml"
 
 permissions:
   contents: read
@@ -13,32 +14,20 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
 
       - name: Install uv
-        run: |
-          curl -Ls https://astral.sh/uv/install.sh | sh
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
+        uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: '0.10.0'
+          enable-cache: true
 
       - name: Install Python deps
-        run: uv sync --dev
+        run: uv sync --locked --dev
 
-      - name: Validate changed taskpacks
-        run: |
-          BASE="${{ github.base_ref }}"
-          git fetch origin "$BASE" --depth=1
-
-          changed=$(git diff --name-only "origin/$BASE"...HEAD | grep -E '^taskpacks/[^/]+/task\.yml$' || true)
-          if [ -z "$changed" ]; then
-            echo "No taskpack changes detected."
-            exit 0
-          fi
-
-          for f in $changed; do
-            d=$(dirname "$f")
-            uv run python tools/orchestrator/validate_taskpack.py "$d"
-          done
+      - name: Validate all platform Task Packs
+        run: uv run --no-sync python -m tools.orchestrator.check_taskpacks

@@ -16,3 +16,9 @@ outputs:
   evidence:
     - artifacts/evidence.json
     - artifacts/redacted_sample.txt
+
+type: tooling
+
+acceptance:
+  must:
+    - All commands in acceptance.yml pass

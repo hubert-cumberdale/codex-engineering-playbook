@@ -1,66 +1,49 @@
 name: CI
-
 on:
   pull_request:
   push:
-    branches: [ "main" ]
+    branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+        suite: [tests, tools/review/tests, tools/evidence/tests, solutions/security/detection-strategy-generator/tests]
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          python-version: "3.12"
-
-      - name: Install uv
-        run: |
-          curl -Ls https://astral.sh/uv/install.sh | sh
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
-
-      - name: Install deps
-        run: uv sync --dev
-
-      - name: Pytest
-        run: uv run pytest -q
-
-      - name: Plugin smoke (echo)
-        run: |
-          uv run python - <<'PY'
-          import tempfile, os
-          from tools.orchestrator.plugins.runner import run_plugin
-          from tools.orchestrator.plugins.interface import ExecutionContext
-
-          taskpack = {
-              "plugin": "solutions.security.echo.plugin:EchoPlugin",
-              "constraints": {"allow_network": False, "allow_cloud_mutations": False},
-          }
-
-          with tempfile.TemporaryDirectory() as d:
-              art = os.path.join(d, ".orchestrator_logs")
-              os.makedirs(art, exist_ok=True)
-
-              ctx = ExecutionContext(
-                  run_id="ci",
-                  taskpack_path=d,
-                  workspace_dir=d,
-                  constraints=taskpack["constraints"],
-                  artifact_dir=art,
-                  log=print,
-              )
-
-              run_plugin(taskpack, ctx)
-
-              assert os.path.exists(os.path.join(art, "plugin_result.json"))
-              assert os.path.exists(os.path.join(art, "echo.txt"))
-              assert os.path.exists(os.path.join(art, "echo_report.md"))
-
-          print("ok")
-          PY
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: '0.10.0'
+          enable-cache: true
+      - run: uv sync --locked --dev
+      - run: uv run --no-sync pytest -q ${{ matrix.suite }}
+      - run: uv run --no-sync python -m tools.orchestrator.check_taskpacks
+  sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: '0.10.0'
+      - run: uv sync --locked --dev
+      - run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - run: uv run --no-sync pytest -q tests/test_sandbox_integration.py
+        env:
+          ORCH_TEST_SANDBOX: '1'

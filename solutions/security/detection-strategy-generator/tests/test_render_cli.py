@@ -20,4 +20,4 @@ def test_cli_renders_bundle(tmp_path: Path):
     expected_path = output_dir / "enterprise" / "ds_11111111_example-detection-strategy.md"
     assert expected_path.exists()
     content = expected_path.read_text(encoding="utf-8")
-    assert f"- Render Timestamp: {FIXTURE_TIMESTAMP}" in content
+    assert f"| Render Timestamp | {FIXTURE_TIMESTAMP} |" in content

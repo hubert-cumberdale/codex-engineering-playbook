@@ -25,6 +25,9 @@ import subprocess
 import sys
 import textwrap
 import time
+import uuid
+import signal
+from contextlib import ExitStack
 from typing import Any, List, Optional, Tuple
 
 import yaml
@@ -33,7 +36,7 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LOG_ROOT = ROOT / ".orchestrator_logs"
 LOG_DIR = LOG_ROOT
-LOG_ROOT.mkdir(exist_ok=True)
+
 
 # Ensure repo root is on sys.path so absolute imports like `tools.*` work
 if str(ROOT) not in sys.path:
@@ -45,6 +48,12 @@ from tools.evidence import schemas as evidence_schemas  # noqa: E402
 from tools.orchestrator.plugins.runner import run_plugin  # noqa: E402
 from tools.orchestrator.plugins.interface import ExecutionContext  # noqa: E402
 from tools.orchestrator.workspaces import WorkspaceRegistryError, evidence_paths, resolve_workspace  # noqa: E402
+
+from tools.orchestrator.sandbox import command as sandbox_command
+from tools.orchestrator.contracts import validate, normalize_acceptance
+from tools.orchestrator.runtime import atomic_json, execute, workspace_lock
+
+_ACTIVE = None
 
 @dataclasses.dataclass
 class TaskPack:
@@ -76,15 +85,9 @@ class TaskPack:
 
 
 def run(cmd: str, *, cwd: pathlib.Path = ROOT, check: bool = True) -> subprocess.CompletedProcess:
-    proc = subprocess.run(
-        cmd,
-        cwd=str(cwd),
-        shell=True,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        check=False,
-    )
+    if cmd.startswith("git "):
+        cmd = "git -c core.hooksPath=/dev/null " + cmd[4:]
+    proc = execute(cmd, cwd=cwd, timeout=int(os.getenv("ORCH_COMMAND_TIMEOUT", "900")))
     if check and proc.returncode != 0:
         # Print captured output so failures are actionable
         print(proc.stdout or "")
@@ -145,7 +148,7 @@ def select_workspace_spec(
     return cli_value or env_value or task_value
 
 def _write_manifest(path: pathlib.Path, data: dict) -> None:
-    path.write_text(json.dumps(data, indent=2, sort_keys=False) + "\n", encoding="utf-8")
+    atomic_json(path, data)
 
 def _collect_review_report(
     manifest: dict,
@@ -258,7 +261,7 @@ def load_taskpack(tp_path: pathlib.Path) -> TaskPack:
     risk_md = tp_path / "risk.md"
     acc_yml = tp_path / "acceptance.yml"
 
-    for f in (task_yml, spec_md, risk_md, acc_yml):
+    for f in (task_yml, spec_md, risk_md, acc_yml, tp_path / "runbook.md"):
         if not f.exists():
             raise SystemExit(f"Task pack missing required file: {f}")
 
@@ -267,6 +270,8 @@ def load_taskpack(tp_path: pathlib.Path) -> TaskPack:
     risk = risk_md.read_text(encoding="utf-8")
     acceptance = yaml.safe_load(acc_yml.read_text(encoding="utf-8")) or {}
 
+    acceptance = normalize_acceptance(acceptance)
+    validate(task, acceptance)
     return TaskPack(path=tp_path, task=task, spec=spec, risk=risk, acceptance=acceptance)
 
 
@@ -315,12 +320,13 @@ def enforce_scope_allowed_paths(
     allowed = (tp.task.get("scope", {}) or {}).get("allowed_paths", []) or []
     if not allowed:
         return
-    diff = run(
-        f"git diff --name-only {shlex.quote(base_ref)}...HEAD",
-        cwd=workspace_root,
-        check=True,
-    ).stdout
-    changed = [line.strip() for line in (diff or "").splitlines() if line.strip()]
+    changed = set()
+    for command in (
+        f"git diff --name-only -z {shlex.quote(base_ref)} HEAD",
+        "git diff --name-only -z HEAD",
+        "git ls-files --others --exclude-standard -z",
+    ):
+        changed.update(p for p in run(command, cwd=workspace_root).stdout.split("\0") if p)
     violations = [p for p in changed if not any(_path_within_prefix(p, a) for a in allowed)]
     if violations:
         raise SystemExit(
@@ -339,6 +345,10 @@ def git_has_changes(*, cwd: pathlib.Path) -> bool:
 
 
 def git_commit(message: str, *, cwd: pathlib.Path) -> None:
+    if _ACTIVE is not None:
+        tp, base_ref, limit = _ACTIVE
+        enforce_scope_allowed_paths(tp, workspace_root=cwd, base_ref=base_ref)
+        enforce_line_limit(cwd, base_ref, limit)
     run("git add -A", cwd=cwd)
     if not git_has_changes(cwd=cwd):
         return
@@ -445,6 +455,7 @@ def codex_exec(
     log_name: str,
     cwd: pathlib.Path,
     log_dir: pathlib.Path,
+    allow_network: bool = False,
 ) -> Tuple[int, str]:
     """
     Runs Codex in non-interactive mode.
@@ -452,17 +463,26 @@ def codex_exec(
     but we keep our own acceptance commands outside of Codex as a safety/ground-truth step.
     """
     log_path = log_dir / f"{log_name}.log"
-    # Use --json if you want structured output later; for now keep plain logs.
-    cmd = f"codex exec {shlex.quote(prompt)}"
-    proc = subprocess.run(
-        cmd,
-        cwd=str(cwd),
-        shell=True,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-    )
-    log_path.write_text(proc.stdout or "", encoding="utf-8")
+    cmd = ["codex", "exec", "--sandbox", "read-only" if log_name.startswith("reviewer") else "workspace-write", "--json"]
+    cmd += ["-c", f"sandbox_workspace_write.network_access={str(allow_network).lower()}",
+            "-c", 'shell_environment_policy.inherit="none"']
+    if os.getenv("ORCH_MODEL"):
+        cmd += ["--model", os.environ["ORCH_MODEL"]]
+    cmd.append(prompt)
+    proc = execute(cmd, cwd=cwd, timeout=int(os.getenv("ORCH_COMMAND_TIMEOUT", "900")), log_path=log_path,
+                   stderr_path=log_dir / f"{log_name}.stderr.log")
+    # Startup/auth failures may emit plain diagnostics; preserve their exit status
+    # so bounded retries and failure evidence still work.
+    if proc.returncode:
+        return proc.returncode, proc.stdout or ""
+    if not (proc.stdout or "").strip():
+        raise ValueError("Codex returned no JSON events")
+    for line in proc.stdout.splitlines():
+        if not line.strip():
+            continue
+        event = json.loads(line)
+        if not isinstance(event, dict) or not isinstance(event.get("type"), str):
+            raise ValueError("Malformed Codex JSON event")
     return proc.returncode, proc.stdout or ""
 
 
@@ -494,6 +514,8 @@ def phase_prompt(tp: TaskPack, phase: str) -> str:
     ctx = render_common_context(tp)
 
     # Minimal “agent role” shaping without relying on long conversation history.
+    if phase == "reviewer":
+        return "Review the implementation against this Task Pack. Do not edit files.\n" + ctx
     if phase == "planner":
         return textwrap.dedent(
             f"""
@@ -567,17 +589,18 @@ def run_acceptance(
 ) -> list[dict[str, str]]:
     # Ground-truth execution outside Codex.
     acc = tp.acceptance or {}
+    command_cwd = tp.path if acc.get("working_directory") == "taskpack" else workspace_root
     deps = acc.get("deps", []) or []
     results: list[dict[str, str]] = []
     
     if deps:
-        run("python -m pip install --upgrade pip", check=True, cwd=workspace_root)
-        run(
-            "python -m pip install --disable-pip-version-check "
-            + " ".join(map(shlex.quote, deps)),
-            check=True,
-            cwd=workspace_root,
-        )
+        if not tp.allow_network:
+            raise RuntimeError("Dependency installation requires allow_network: true")
+        install = sandbox_command([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", *deps],
+                                  workspace=workspace_root, readable=[ROOT], writable=[log_dir], allow_network=True)
+        installed = execute(install, cwd=workspace_root, log_path=log_dir / "dependencies.log")
+        if installed.returncode:
+            raise RuntimeError("Dependency installation failed; see dependencies.log")
 
     sections = [
         ("format", acc.get("format", {})),
@@ -590,7 +613,11 @@ def run_acceptance(
         for i, cmd in enumerate(cmds):
             log = log_dir / f"acceptance_{name}_{i}.log"
             try:
-                out = run(cmd, check=True, cwd=workspace_root)
+                argv = sandbox_command(["/bin/sh", "-c", f"cd {shlex.quote(str(command_cwd))} && {cmd}"], workspace=workspace_root,
+                                       readable=[ROOT, tp.path], writable=[log_dir], allow_network=tp.allow_network)
+                out = execute(argv, cwd=workspace_root, timeout=int(os.getenv("ORCH_COMMAND_TIMEOUT", "900")), log_path=log)
+                if out.returncode:
+                    raise subprocess.CalledProcessError(out.returncode, cmd, output=out.stdout)
                 log.write_text(out.stdout or "", encoding="utf-8")
                 results.append(
                     {
@@ -603,22 +630,6 @@ def run_acceptance(
             except subprocess.CalledProcessError as e:
                 log.write_text(e.stdout or "", encoding="utf-8")
 
-                # pytest returns 5 when no tests are collected
-                if "pytest" in cmd and e.returncode == 5:
-                    warn = log_dir / "acceptance_warnings.log"
-                    warn.write_text(
-                        "pytest reported no tests collected (exit code 5)\n",
-                        encoding="utf-8",
-                    )
-                    results.append(
-                        {
-                            "section": name,
-                            "command": cmd,
-                            "status": "warning",
-                            "log_path": str(log),
-                        }
-                    )
-                    return results
                 results.append(
                     {
                         "section": name,
@@ -631,19 +642,9 @@ def run_acceptance(
     return results
 
 def ensure_https_remote_for_ci(*, cwd: pathlib.Path) -> None:
+    # gh uses its credential helper; never persist tokens in remote URLs.
     if os.getenv("GITHUB_ACTIONS", "").lower() == "true":
-        repo = os.getenv("GITHUB_REPOSITORY")  # e.g. owner/name
-        if not repo:
-            return
-        # Use token auth; GitHub Actions provides GITHUB_TOKEN
-        token = os.getenv("GITHUB_TOKEN") or os.getenv("GH_TOKEN")
-        if not token:
-            return
-        run(
-            f"git remote set-url origin https://x-access-token:{token}@github.com/{repo}.git",
-            check=True,
-            cwd=cwd,
-        )
+        run("gh auth setup-git", cwd=cwd)
 
 def gh_pr_exists_for_head(branch: str, *, cwd: pathlib.Path) -> bool:
     proc = run(
@@ -661,9 +662,12 @@ def git_checkout_branch(branch: str, *, cwd: pathlib.Path) -> None:
     else:
         run(f"git checkout -b {shlex.quote(branch)}", cwd=cwd)
 
-def main() -> None:
+def _main(stack: ExitStack) -> None:
 
     args = parse_args(sys.argv[1:])
+    execution_model = os.getenv("ORCH_EXECUTION_MODEL", "v1")
+    if execution_model not in ("v1", "v2-experimental"):
+        raise ValueError("Unknown execution model")
     enable_plugins = args.enable_plugins or _env_truthy("ORCH_ENABLE_PLUGINS")
     plugins_strict = args.plugins_strict or _env_truthy("ORCH_PLUGINS_STRICT")
     collect_review = _env_truthy("ORCH_COLLECT_REVIEW")
@@ -673,10 +677,24 @@ def main() -> None:
     if not taskpack_path.exists():
         raise SystemExit(f"TASKPACK_PATH does not exist: {taskpack_path}")
 
-    max_attempts = int(os.getenv("MAX_ATTEMPTS", "2"))
+    policy = yaml.safe_load((ROOT / "tools/orchestrator/policy.yml").read_text())
+    mode = os.getenv("MODE", "safe")
+    if mode not in policy["modes"]:
+        raise ValueError("MODE must be safe or privileged")
+    max_attempts = int(os.getenv("MAX_ATTEMPTS", str(policy["max_attempts_per_phase"])))
+    line_limit = int(os.getenv("MAX_CHANGED_LINES", str(policy["max_total_changed_lines"])))
+    if max_attempts < 1 or line_limit < 1:
+        raise ValueError("Attempt and line limits must be positive")
+    if _env_truthy("OPEN_PR_ON_FAILURE"):
+        raise ValueError("OPEN_PR_ON_FAILURE is unsupported; failed runs are never published")
     branch_prefix = os.getenv("BRANCH_PREFIX", "codex")
 
     tp = load_taskpack(taskpack_path)
+    if tp.allow_cloud_mutations and not tp.allow_network:
+        raise ValueError("Cloud mutations require network permission")
+    for key in ("allow_network", "allow_cloud_mutations"):
+        if tp.task["constraints"][key] and not policy["modes"][mode][key]:
+            raise ValueError(f"MODE={mode} denies {key}")
 
     workspace_spec = select_workspace_spec(
         cli_value=args.workspace,
@@ -694,7 +712,10 @@ def main() -> None:
         raise SystemExit(str(exc)) from exc
 
     workspace_root = workspace.root
-    evidence_root, log_dir = evidence_paths(workspace, run_id=f"{tp.id.lower()}-{int(time.time())}")
+    stack.enter_context(workspace_lock(workspace_root))
+    if git_has_changes(cwd=workspace_root):
+        raise RuntimeError("Workspace must be clean before execution")
+    evidence_root, log_dir = evidence_paths(workspace, run_id=f"{tp.id.lower()}-{uuid.uuid4().hex}")
 
     if workspace_root != ROOT:
         if _is_relative_to(evidence_root.resolve(), ROOT.resolve()):
@@ -707,8 +728,6 @@ def main() -> None:
     LOG_DIR = log_dir
     LOG_DIR.mkdir(parents=True, exist_ok=True)
 
-    ensure_managed_repo_contracts(tp, workspace_root=workspace_root, playbook_root=ROOT)
-    ensure_required_docs(tp, workspace_root=workspace_root)
 
     manifest_path = LOG_DIR / "manifest.json"
     if not manifest_path.exists():
@@ -730,7 +749,16 @@ def main() -> None:
 
     manifest_repo_root = workspace_root if _is_relative_to(evidence_root, workspace_root) else evidence_root
 
+    manifest.update({"workspace": str(workspace_root), "mode": mode,
+                     "model": os.getenv("ORCH_MODEL", "cli-default"), "execution_model": os.getenv("ORCH_EXECUTION_MODEL", "v1")})
+    stack.callback(finalize_manifest, manifest_path, manifest)
+    ensure_managed_repo_contracts(tp, workspace_root=workspace_root, playbook_root=ROOT)
+    ensure_required_docs(tp, workspace_root=workspace_root)
     starting_branch = git_current_branch(cwd=workspace_root)
+    starting_commit = run("git rev-parse HEAD", cwd=workspace_root).stdout.strip()
+    manifest["starting_commit"] = starting_commit
+    global _ACTIVE
+    _ACTIVE = (tp, starting_commit, line_limit)
     base_branch = os.getenv("BASE_BRANCH") or starting_branch
 
     explicit_branch = os.getenv("ORCH_BRANCH_NAME")
@@ -739,6 +767,10 @@ def main() -> None:
     git_checkout_branch(branch_name, cwd=workspace_root)
 
     run_codex = os.getenv("RUN_CODEX_SMOKE", "false").lower() == "true"
+    manifest["tool_version"] = "1.3.0+development"
+    if run_codex:
+        manifest["codex_version"] = run("codex --version", cwd=workspace_root).stdout.strip()
+    _write_manifest(manifest_path, manifest)
 
     plugin_spec = tp.task.get("plugin")
 
@@ -760,7 +792,21 @@ def main() -> None:
                     artifact_dir=artifact_dir,
                     log_dir=LOG_DIR,
                 )
-                plugin_result = run_plugin(tp.task, ctx)
+                request = LOG_DIR / "plugin_request.json"
+                atomic_json(request, {"task": tp.task, "context": {
+                    "run_id": ctx.run_id, "taskpack_path": ctx.taskpack_path,
+                    "workspace_dir": ctx.workspace_dir, "constraints": ctx.constraints,
+                    "artifact_dir": ctx.artifact_dir}})
+                argv = sandbox_command([sys.executable, "-m", "tools.orchestrator.plugins.worker", str(request)],
+                                       workspace=workspace_root, readable=[ROOT, tp.path],
+                                       writable=[LOG_DIR], allow_network=tp.allow_network)
+                result = execute(argv, cwd=workspace_root, timeout=int(os.getenv("ORCH_COMMAND_TIMEOUT", "900")),
+                                 log_path=LOG_DIR / "plugin.log")
+                if result.returncode:
+                    raise RuntimeError("Plugin worker failed; see plugin.log")
+                plugin_result = json.loads((artifact_dir / "plugin_result.json").read_text())
+                if plugins_strict and plugin_result.get("status") != "OK":
+                    raise RuntimeError("Required plugin validation failed")
                 manifest["plugin"] = {
                     "spec": plugin_spec,
                     "status": plugin_result.get("status", "UNKNOWN"),
@@ -779,33 +825,35 @@ def main() -> None:
                     raise
         print(f"[plugin] {plugin_spec} -> {manifest['plugin']['status']}")
 
-    phases = ["planner", "implementer", "verifier", "security", "pr_author"]
+    phases = ["planner", "implementer", "verifier", "security", "pr_author"] if execution_model == "v1" else (["implementer", "reviewer"] if _env_truthy("ORCH_V2_REVIEW") else ["implementer"])
 
     for phase in phases:
         if not run_codex:
             print(f"[skip] Codex phase '{phase}' (RUN_CODEX_SMOKE=false)")
             continue
         ok = False
+        signatures = {}
         for attempt in range(1, max_attempts + 1):
             prompt = phase_prompt(tp, phase)
             rc, out = codex_exec(
                 prompt,
                 log_name=f"{phase}_attempt{attempt}",
+                allow_network=tp.allow_network,
                 cwd=workspace_root,
                 log_dir=LOG_DIR,
             )
             if rc == 0:
                 ok = True
                 break
+            signature = out[-2000:]
+            signatures[signature] = signatures.get(signature, 0) + 1
+            if signatures[signature] >= policy["repeat_error_signature_limit"]:
+                break
             # Retry strategy: narrow scope on later attempts
             # (keeps it simple in Draft 1; we’ll expand reroute logic in Draft 2)
             time.sleep(2)
 
         if not ok:
-            # Commit whatever we have (so we can inspect diffs in PR if desired)
-            git_commit(f"chore: partial changes before failure in {phase}", cwd=workspace_root)
-            ensure_https_remote_for_ci(cwd=workspace_root)
-            run("git push -u origin HEAD", cwd=workspace_root)
             raise SystemExit(f"Phase failed after {max_attempts} attempts: {phase}")
 
         # Commit after key phases (planner writes files; still commit for traceability)
@@ -813,8 +861,12 @@ def main() -> None:
             git_commit(f"chore: {phase} outputs for {tp.id}", cwd=workspace_root)
 
     # Run acceptance checks (ground truth)
+    if workspace.acceptance and workspace.name not in ("self", "playbook"):
+        tp.acceptance = dict(tp.acceptance)
+        tp.acceptance["tests"] = {"commands": list(tp.acceptance["tests"]["commands"]) + workspace.acceptance}
     acceptance_results = run_acceptance(tp, workspace_root=workspace_root, log_dir=LOG_DIR)
-    enforce_scope_allowed_paths(tp, workspace_root=workspace_root, base_ref=starting_branch)
+    enforce_scope_allowed_paths(tp, workspace_root=workspace_root, base_ref=starting_commit)
+    manifest["acceptance_results"] = acceptance_results
     git_commit(f"test: acceptance checks pass for {tp.id}", cwd=workspace_root)
 
     if collect_review:
@@ -835,6 +887,7 @@ def main() -> None:
 
     # Push branch and open PR
     ensure_https_remote_for_ci(cwd=workspace_root)
+    enforce_scope_allowed_paths(tp, workspace_root=workspace_root, base_ref=starting_commit)
     run("git push -u origin HEAD", cwd=workspace_root)
 
     pr_body_path = tp.path / "pr_body.md"
@@ -868,6 +921,43 @@ def main() -> None:
     manifest["result"] = "success"
     _write_manifest(manifest_path, manifest)
     print(f"Done. Branch: {branch_name}")
+
+
+def enforce_line_limit(root: pathlib.Path, base: str, limit: int) -> None:
+    output = run(f"git diff --numstat {shlex.quote(base)}", cwd=root).stdout
+    total = 0
+    for line in output.splitlines():
+        added, removed, _ = line.split("\t", 2)
+        if added == "-":
+            raise RuntimeError("Binary changes require a separately reviewed execution path")
+        total += int(added) + int(removed)
+    for name in run("git ls-files --others --exclude-standard -z", cwd=root).stdout.split("\0"):
+        if name:
+            total += len((root / name).read_bytes().splitlines())
+    if total > limit:
+        raise RuntimeError(f"Changed line limit exceeded: {total} > {limit}")
+
+
+def finalize_manifest(path, manifest):
+    if sys.exc_info()[0] is not None:
+        manifest["error_type"] = sys.exc_info()[0].__name__
+    if manifest.get("result") != "success":
+        manifest["result"] = "failed"
+    manifest["finished_at"] = time.time()
+    _write_manifest(path, manifest)
+
+
+def main() -> None:
+    global _ACTIVE
+    def interrupted(signum, frame):
+        raise KeyboardInterrupt(f"Signal {signum}")
+    previous = signal.signal(signal.SIGTERM, interrupted)
+    try:
+        with ExitStack() as stack:
+            _main(stack)
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+        _ACTIVE = None
 
 
 if __name__ == "__main__":

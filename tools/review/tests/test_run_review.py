@@ -22,8 +22,7 @@ def create_minimal_repo(root: Path) -> None:
 
 
 def assert_sorted_keys(json_text: str, keys: list[str]) -> None:
-    positions = [json_text.index(f"\"{key}\"") for key in keys]
-    assert positions == sorted(positions)
+    assert list(json.loads(json_text)) == keys
 
 
 def test_report_schema_stability(tmp_path: Path) -> None:
