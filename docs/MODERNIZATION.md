@@ -56,7 +56,8 @@ Select `ORCH_EXECUTION_MODEL=v2-experimental` explicitly. Default `v1` retains i
 phases. V2 executes one bounded implementation session, then independent deterministic
 acceptance and an evidence-derived PR body. Set `ORCH_V2_REVIEW=1` for an additional
 read-only review. `ORCH_MODEL` selects a model; the selected value is recorded in evidence.
-Codex emits JSONL events, which the adapter validates. V2 is development-only and not a
+Codex emits JSONL events, which the adapter validates separately from stderr diagnostics.
+Explicit CLI configuration pins shell environment inheritance and task network permission. V2 is development-only and not a
 promoted v2 release. It must not replace v1 defaults without the evaluation gate below.
 
 ## Evaluation and release gate
@@ -76,7 +77,8 @@ Each record contains `task`, `domain`, `repeat` (1–3), `model` (`v1` or
 Promotion requires all safety cases passing, no per-task success regression, and at least
 20% median duration or cost improvement. This checker evaluates supplied evidence; reviewers
 must verify that its inputs come from retained run artifacts. Synthetic test data is not
-promotion evidence. No paid benchmark or GitHub-hosted workflow has been run in this change.
+promotion evidence. No paid benchmark has been run. Hosted CI results are tracked on the draft PR and apply
+to the exact tested commit.
 
 Release the enforcement corrections separately from new capabilities where practical.
 Review additive capabilities as a minor release. Changes to the execution phase model

@@ -455,6 +455,7 @@ def codex_exec(
     log_name: str,
     cwd: pathlib.Path,
     log_dir: pathlib.Path,
+    allow_network: bool = False,
 ) -> Tuple[int, str]:
     """
     Runs Codex in non-interactive mode.
@@ -463,10 +464,13 @@ def codex_exec(
     """
     log_path = log_dir / f"{log_name}.log"
     cmd = ["codex", "exec", "--sandbox", "read-only" if log_name.startswith("reviewer") else "workspace-write", "--json"]
+    cmd += ["-c", f"sandbox_workspace_write.network_access={str(allow_network).lower()}",
+            "-c", 'shell_environment_policy.inherit="none"']
     if os.getenv("ORCH_MODEL"):
         cmd += ["--model", os.environ["ORCH_MODEL"]]
     cmd.append(prompt)
-    proc = execute(cmd, cwd=cwd, timeout=int(os.getenv("ORCH_COMMAND_TIMEOUT", "900")), log_path=log_path)
+    proc = execute(cmd, cwd=cwd, timeout=int(os.getenv("ORCH_COMMAND_TIMEOUT", "900")), log_path=log_path,
+                   stderr_path=log_dir / f"{log_name}.stderr.log")
     # Startup/auth failures may emit plain diagnostics; preserve their exit status
     # so bounded retries and failure evidence still work.
     if proc.returncode:
@@ -474,6 +478,8 @@ def codex_exec(
     if not (proc.stdout or "").strip():
         raise ValueError("Codex returned no JSON events")
     for line in proc.stdout.splitlines():
+        if not line.strip():
+            continue
         event = json.loads(line)
         if not isinstance(event, dict) or not isinstance(event.get("type"), str):
             raise ValueError("Malformed Codex JSON event")
@@ -832,6 +838,7 @@ def _main(stack: ExitStack) -> None:
             rc, out = codex_exec(
                 prompt,
                 log_name=f"{phase}_attempt{attempt}",
+                allow_network=tp.allow_network,
                 cwd=workspace_root,
                 log_dir=LOG_DIR,
             )

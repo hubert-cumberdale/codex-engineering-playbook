@@ -234,3 +234,21 @@ def test_codex_empty_success_is_invalid(tmp_path, monkeypatch):
     monkeypatch.setattr(orch, 'execute', lambda *a, **kw: subprocess.CompletedProcess(a, 0, ''))
     with pytest.raises(ValueError, match='no JSON events'):
         orch.codex_exec('test', log_name='test', cwd=tmp_path, log_dir=tmp_path)
+
+
+def test_structured_stdout_is_separate_from_diagnostics(tmp_path):
+    result = execute([sys.executable, '-c', 'import sys; print("{} "); print("warning", file=sys.stderr)'],
+                     cwd=tmp_path, log_path=tmp_path / 'events.log', stderr_path=tmp_path / 'stderr.log')
+    assert result.stdout.strip() == '{}'
+    assert (tmp_path / 'stderr.log').read_text().strip() == 'warning'
+
+
+def test_agent_permissions_override_ambient_config(tmp_path, monkeypatch):
+    captured = []
+    def fake(cmd, **kwargs):
+        captured.extend(cmd)
+        return subprocess.CompletedProcess(cmd, 0, '{"type":"thread.started"}\n')
+    monkeypatch.setattr(orch, 'execute', fake)
+    orch.codex_exec('test', log_name='test', cwd=tmp_path, log_dir=tmp_path)
+    assert 'sandbox_workspace_write.network_access=false' in captured
+    assert 'shell_environment_policy.inherit="none"' in captured

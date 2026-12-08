@@ -41,17 +41,18 @@ def workspace_lock(root: Path):
             fcntl.flock(stream, fcntl.LOCK_UN)
 
 
-def execute(cmd, *, cwd: Path, timeout: int = 900, log_path: Path | None = None):
+def execute(cmd, *, cwd: Path, timeout: int = 900, log_path: Path | None = None, stderr_path: Path | None = None):
     """Stream to disk; kill the process group on timeout or interruption."""
     if timeout <= 0:
         raise ValueError("Command timeout must be positive")
     proc = None
     started = time.monotonic()
-    with tempfile.TemporaryFile(mode='w+') as temporary:
+    with contextlib.ExitStack() as files, tempfile.TemporaryFile(mode='w+') as temporary:
         stream = log_path.open('w+') if log_path else temporary
+        diagnostics = files.enter_context(stderr_path.open('w')) if stderr_path else subprocess.STDOUT
         try:
             proc = subprocess.Popen(cmd, cwd=cwd, shell=isinstance(cmd, str), text=True,
-                                    stdout=stream, stderr=subprocess.STDOUT, start_new_session=True)
+                                    stdout=stream, stderr=diagnostics, start_new_session=True)
             try:
                 proc.wait(timeout=timeout)
             except BaseException:

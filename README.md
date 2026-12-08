@@ -61,6 +61,7 @@ uv run python tools/orchestrator/orchestrate.py
 
 Enable plugins:
 ```bash
+ORCH_WORKSPACE=playbook \
 BASE_BRANCH=main \
 ORCH_BRANCH_NAME=codex/task-0102 \
 ORCH_ENABLE_PLUGINS=1 \
