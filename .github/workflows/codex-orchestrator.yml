@@ -80,7 +80,7 @@ jobs:
 
       - name: Install Codex CLI
         run: |
-          npm i -g @openai/codex@0.132.0
+          npm i -g @openai/codex@0.174.0
 
       - name: Precreate logs dir
         run: |

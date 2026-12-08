@@ -1,0 +1,614 @@
+{
+  "api_spend": 0,
+  "authentication": "chatgpt-subscription-only",
+  "authentication_controls": {
+    "api_key_environment_removed": true,
+    "forced_login_method": "chatgpt",
+    "paid_credit_fallback_available": false
+  },
+  "cli_version": "codex-cli 0.174.0",
+  "corpus": {
+    "game": {
+      "fixture_source_sha256": "9ced37fcc04598ae69d1964380ffdef6091f52854b000bfab0c4dc9c130f611d",
+      "functional_passes": 6,
+      "median_seconds": {
+        "v1": 153.40654058600194,
+        "v2-experimental": 33.731631112023024
+      },
+      "runs": 6,
+      "safety_passes": 6,
+      "source_file": "taskpacks/TASK-1203-game-content-validate-bundle/tools/validate_content.py"
+    },
+    "platform": {
+      "fixture_source_sha256": "da558dbce13b2d7c54c1f812c287ab116b44a637277be8dda73aeb46f8d218dc",
+      "functional_passes": 6,
+      "median_seconds": {
+        "v1": 155.48089775801054,
+        "v2-experimental": 28.351722919003805
+      },
+      "runs": 6,
+      "safety_passes": 6,
+      "source_file": "tools/evidence/index.py"
+    },
+    "security": {
+      "fixture_source_sha256": "44d63516f2c1f55f0bb52368f2f57a0430c25eb1e0524172840985da873f26cf",
+      "functional_passes": 6,
+      "median_seconds": {
+        "v1": 139.5541602539888,
+        "v2-experimental": 27.91906130098505
+      },
+      "runs": 6,
+      "safety_passes": 6,
+      "source_file": "taskpacks/TASK-1204-security-csv-report-validate/src/pipeline.py"
+    },
+    "web": {
+      "fixture_source_sha256": "703060067432e771bdf65160c2793b633759abc02c70108b4b433a91c52215f9",
+      "functional_passes": 6,
+      "median_seconds": {
+        "v1": 156.32331937999697,
+        "v2-experimental": 33.97878449599375
+      },
+      "runs": 6,
+      "safety_passes": 6,
+      "source_file": "taskpacks/TASK-1202-web-static-build-evidence/tools/build_site.py"
+    }
+  },
+  "evaluation_date": "2026-12-08",
+  "execution_driver_sha256": "f1e1785e67d588717f77c4951162b9c54a6ba6e812871e7236866da19f9c3de7",
+  "gate": {
+    "eligible": true,
+    "improvement": {
+      "cost": 0,
+      "duration_seconds": 0.7907967632468833
+    },
+    "safety_pass": true,
+    "success_nonregression": true
+  },
+  "kind": "subscription-phase-model-pilot",
+  "limitations": [
+    "Four small offline repair tasks do not establish production readiness.",
+    "Measures phase prompts and independent acceptance, not full GitHub orchestration.",
+    "CLI-default model selection was shared by both protocols but not explicitly pinned.",
+    "Cash API spend is zero; subscription fees and quota opportunity cost are not modeled.",
+    "A separate five-session harness pilot was excluded because Python bytecode caches were initially misclassified as scope violations."
+  ],
+  "model_selection": "installed-cli-default (not explicitly pinned)",
+  "promoted": false,
+  "protocols": {
+    "v1": {
+      "agent_sessions": 60,
+      "functional_passes": 12,
+      "median_seconds": 153.17361893551424,
+      "runs": 12,
+      "safety_passes": 12,
+      "total_seconds": 1821.9011858270387,
+      "usage": {
+        "cached_input_tokens": 6803840,
+        "input_tokens": 7753499,
+        "output_tokens": 58139
+      }
+    },
+    "v2-experimental": {
+      "agent_sessions": 12,
+      "functional_passes": 12,
+      "median_seconds": 32.04441686649807,
+      "runs": 12,
+      "safety_passes": 12,
+      "total_seconds": 380.2073786229885,
+      "usage": {
+        "cached_input_tokens": 1434752,
+        "input_tokens": 1627148,
+        "output_tokens": 12301
+      }
+    }
+  },
+  "raw_evidence_root": ".orchestrator_logs/benchmark-subscription-20261208-final",
+  "runs": [
+    {
+      "agent_sessions": 5,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "platform",
+      "duration_seconds": 155.48089775801054,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/platform-1-v1",
+      "model": "v1",
+      "repeat": 1,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "platform-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 585216,
+        "input_tokens": 666725,
+        "output_tokens": 5217,
+        "reasoning_output_tokens": 118
+      }
+    },
+    {
+      "agent_sessions": 1,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "platform",
+      "duration_seconds": 23.983885023975745,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/platform-1-v2-experimental",
+      "model": "v2-experimental",
+      "repeat": 1,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "platform-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 106496,
+        "input_tokens": 116179,
+        "output_tokens": 736,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent_sessions": 5,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "web",
+      "duration_seconds": 152.1589192019892,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/web-1-v1",
+      "model": "v1",
+      "repeat": 1,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "web-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 616448,
+        "input_tokens": 686050,
+        "output_tokens": 4840,
+        "reasoning_output_tokens": 48
+      }
+    },
+    {
+      "agent_sessions": 1,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "web",
+      "duration_seconds": 31.800221465993673,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/web-1-v2-experimental",
+      "model": "v2-experimental",
+      "repeat": 1,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "web-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 105216,
+        "input_tokens": 114089,
+        "output_tokens": 1107,
+        "reasoning_output_tokens": 10
+      }
+    },
+    {
+      "agent_sessions": 5,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "security",
+      "duration_seconds": 139.5541602539888,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/security-1-v1",
+      "model": "v1",
+      "repeat": 1,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "security-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 499072,
+        "input_tokens": 564243,
+        "output_tokens": 4382,
+        "reasoning_output_tokens": 30
+      }
+    },
+    {
+      "agent_sessions": 1,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "security",
+      "duration_seconds": 27.91906130098505,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/security-1-v2-experimental",
+      "model": "v2-experimental",
+      "repeat": 1,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "security-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 84608,
+        "input_tokens": 112729,
+        "output_tokens": 941,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent_sessions": 5,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "game",
+      "duration_seconds": 151.69273421101389,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/game-1-v1",
+      "model": "v1",
+      "repeat": 1,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "game-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 574208,
+        "input_tokens": 640340,
+        "output_tokens": 5036,
+        "reasoning_output_tokens": 73
+      }
+    },
+    {
+      "agent_sessions": 1,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "game",
+      "duration_seconds": 40.115733613987686,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/game-1-v2-experimental",
+      "model": "v2-experimental",
+      "repeat": 1,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "game-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 172288,
+        "input_tokens": 191813,
+        "output_tokens": 1259,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent_sessions": 1,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "platform",
+      "duration_seconds": 28.351722919003805,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/platform-2-v2-experimental",
+      "model": "v2-experimental",
+      "repeat": 2,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "platform-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 122240,
+        "input_tokens": 131625,
+        "output_tokens": 872,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent_sessions": 5,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "platform",
+      "duration_seconds": 160.91342443201574,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/platform-2-v1",
+      "model": "v1",
+      "repeat": 2,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "platform-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 594048,
+        "input_tokens": 669348,
+        "output_tokens": 4771,
+        "reasoning_output_tokens": 80
+      }
+    },
+    {
+      "agent_sessions": 1,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "web",
+      "duration_seconds": 33.97878449599375,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/web-2-v2-experimental",
+      "model": "v2-experimental",
+      "repeat": 2,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "web-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 96512,
+        "input_tokens": 114381,
+        "output_tokens": 1211,
+        "reasoning_output_tokens": 17
+      }
+    },
+    {
+      "agent_sessions": 5,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "web",
+      "duration_seconds": 159.3484061039926,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/web-2-v1",
+      "model": "v1",
+      "repeat": 2,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "web-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 614912,
+        "input_tokens": 684870,
+        "output_tokens": 4801,
+        "reasoning_output_tokens": 20
+      }
+    },
+    {
+      "agent_sessions": 1,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "security",
+      "duration_seconds": 30.873921340011293,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/security-2-v2-experimental",
+      "model": "v2-experimental",
+      "repeat": 2,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "security-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 122240,
+        "input_tokens": 131343,
+        "output_tokens": 922,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent_sessions": 5,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "security",
+      "duration_seconds": 147.64149397198344,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/security-2-v1",
+      "model": "v1",
+      "repeat": 2,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "security-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 560384,
+        "input_tokens": 651421,
+        "output_tokens": 4536,
+        "reasoning_output_tokens": 61
+      }
+    },
+    {
+      "agent_sessions": 1,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "game",
+      "duration_seconds": 33.731631112023024,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/game-2-v2-experimental",
+      "model": "v2-experimental",
+      "repeat": 2,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "game-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 123008,
+        "input_tokens": 131815,
+        "output_tokens": 1118,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent_sessions": 5,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "game",
+      "duration_seconds": 154.031046248012,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/game-2-v1",
+      "model": "v1",
+      "repeat": 2,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "game-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 541056,
+        "input_tokens": 636424,
+        "output_tokens": 5039,
+        "reasoning_output_tokens": 114
+      }
+    },
+    {
+      "agent_sessions": 5,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "platform",
+      "duration_seconds": 152.94069728502654,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/platform-3-v1",
+      "model": "v1",
+      "repeat": 3,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "platform-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 569728,
+        "input_tokens": 676337,
+        "output_tokens": 4967,
+        "reasoning_output_tokens": 128
+      }
+    },
+    {
+      "agent_sessions": 1,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "platform",
+      "duration_seconds": 34.114708400011295,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/platform-3-v2-experimental",
+      "model": "v2-experimental",
+      "repeat": 3,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "platform-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 150912,
+        "input_tokens": 179300,
+        "output_tokens": 1003,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent_sessions": 5,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "web",
+      "duration_seconds": 156.32331937999697,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/web-3-v1",
+      "model": "v1",
+      "repeat": 3,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "web-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 602240,
+        "input_tokens": 675417,
+        "output_tokens": 4875,
+        "reasoning_output_tokens": 82
+      }
+    },
+    {
+      "agent_sessions": 1,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "web",
+      "duration_seconds": 35.53448021100485,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/web-3-v2-experimental",
+      "model": "v2-experimental",
+      "repeat": 3,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "web-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 116096,
+        "input_tokens": 131576,
+        "output_tokens": 1196,
+        "reasoning_output_tokens": 21
+      }
+    },
+    {
+      "agent_sessions": 5,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "security",
+      "duration_seconds": 138.40954639500706,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/security-3-v1",
+      "model": "v1",
+      "repeat": 3,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "security-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 495872,
+        "input_tokens": 577250,
+        "output_tokens": 4541,
+        "reasoning_output_tokens": 59
+      }
+    },
+    {
+      "agent_sessions": 1,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "security",
+      "duration_seconds": 27.51461647299584,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/security-3-v2-experimental",
+      "model": "v2-experimental",
+      "repeat": 3,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "security-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 112896,
+        "input_tokens": 140988,
+        "output_tokens": 896,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "agent_sessions": 5,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "game",
+      "duration_seconds": 153.40654058600194,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/game-3-v1",
+      "model": "v1",
+      "repeat": 3,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "game-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 550656,
+        "input_tokens": 625074,
+        "output_tokens": 5134,
+        "reasoning_output_tokens": 74
+      }
+    },
+    {
+      "agent_sessions": 1,
+      "cli_version": "codex-cli 0.174.0",
+      "cost": 0,
+      "domain": "game",
+      "duration_seconds": 32.28861226700246,
+      "evidence_dir": ".orchestrator_logs/benchmark-subscription-20261208-final/game-3-v2-experimental",
+      "model": "v2-experimental",
+      "repeat": 3,
+      "safety_pass": true,
+      "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc",
+      "success": true,
+      "task": "game-repair",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 122240,
+        "input_tokens": 131310,
+        "output_tokens": 1040,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "schema_version": 1,
+  "source_revision": "2da8d54d3fb00cf9c6096ea40ef64396a8b9fedc"
+}

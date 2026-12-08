@@ -5,6 +5,10 @@ workspace: playbook
 constraints:
   allow_network: false
   allow_cloud_mutations: false
+  followup_authorization:
+    subscription_evaluation: true
+    api_spend_limit: 0
+    review_branch_and_draft_pr: true
 scope:
   allowed_paths: [tools/, tests/, docs/, taskpacks/, .github/, README.md, pyproject.toml, pytest.ini, uv.lock]
 acceptance:
