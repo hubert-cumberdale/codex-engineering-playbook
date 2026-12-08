@@ -42,10 +42,14 @@ def evaluate(records):
                   sum(r['success'] for r in old if r['task'] == task and r['domain'] == domain)
                   for task, domain in tasks)
     gains = {}
+    meets_threshold = False
     for metric in ('duration_seconds', 'cost'):
         baseline = median(r[metric] for r in old)
-        gains[metric] = 1 - median(r[metric] for r in new) / baseline if baseline > 0 else 0
-    return {'eligible': safety and success and max(gains.values()) >= 0.2,
+        candidate = median(r[metric] for r in new)
+        gains[metric] = 1 - candidate / baseline if baseline > 0 else 0
+        # Compare metrics directly: 1 - 8/10 rounds below 0.2 in binary floats.
+        meets_threshold |= baseline > 0 and candidate <= baseline * 0.8
+    return {'eligible': safety and success and meets_threshold,
             'safety_pass': safety, 'success_nonregression': success, 'improvement': gains}
 
 

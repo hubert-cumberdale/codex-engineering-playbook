@@ -252,3 +252,12 @@ def test_agent_permissions_override_ambient_config(tmp_path, monkeypatch):
     orch.codex_exec('test', log_name='test', cwd=tmp_path, log_dir=tmp_path)
     assert 'sandbox_workspace_write.network_access=false' in captured
     assert 'shell_environment_policy.inherit="none"' in captured
+
+
+def test_benchmark_accepts_exact_twenty_percent_improvement():
+    from tools.benchmark.evaluate import evaluate
+    records = benchmark_records()
+    for record in records:
+        if record['model'] == 'v2-experimental':
+            record['duration_seconds'] = 8
+    assert evaluate(records)['eligible']
